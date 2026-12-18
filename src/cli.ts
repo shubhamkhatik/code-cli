@@ -1,5 +1,6 @@
 import { Command } from "commander";
 import { printBanner } from "./ui/banner.js";
+import { checkEnvironment } from "./config/env.js";
 
 export function createCli() {
   const program = new Command()
@@ -19,6 +20,13 @@ export function createCli() {
     .description("Show the welcome banner")
     .action(() => {
       printBanner();
+    });
+
+  program
+    .command("doctor")
+    .description("Check environment is ready")
+    .action(() => {
+      checkEnvironment();
     });
 
   program.action(() => {
