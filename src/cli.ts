@@ -1,6 +1,8 @@
 import { Command } from "commander";
 import { printBanner } from "./ui/banner.js";
-import { checkEnvironment } from "./config/env.js";
+import { checkEnvironment, requireApiKey } from "./config/env.js";
+import { runQuery } from "./agent/run-query.js";
+import { wakeUp } from "./commands/wakeup.js";
 
 export function createCli() {
   const program = new Command()
@@ -27,6 +29,23 @@ export function createCli() {
     .description("Check environment is ready")
     .action(() => {
       checkEnvironment();
+    });
+
+  program
+    .command("talk")
+    .description("Send one shot prompt to the agent")
+    .argument("<prompt>", "The prompt to send to the agent")
+    .option("-v, --verbose", "Show verbose output")
+    .action(async (prompt: string, opts: { verbose?: boolean }) => {
+      requireApiKey();
+      await runQuery(prompt, { verbose: opts.verbose });
+    });
+
+  program
+    .command("wakeup")
+    .description("Banner, preflight, mode picker, then chat")
+    .action(async () => {
+      await wakeUp();
     });
 
   program.action(() => {
